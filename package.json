@@ -34,7 +34,7 @@
     "release:pack": "node scripts/pack.cjs"
   },
   "dependencies": {
-    "@aws-sdk/client-s3": "^3.879.0",
+    "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/s3-request-presigner": "^3.879.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.2",
@@ -45,7 +45,7 @@
     "@nestjs/platform-express": "^11.1.6",
     "@nestjs/swagger": "^11.4.8",
     "@nestjs/throttler": "^6.5.0",
-    "@nestjs/typeorm": "^11.0.0",
+    "@nestjs/typeorm": "^11.0.3",
     "bcryptjs": "^3.0.2",
     "bullmq": "^5.81.6",
     "class-transformer": "^0.5.1",
@@ -61,9 +61,9 @@
     "pg": "^8.16.3",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
-    "typeorm": "^0.3.27",
+    "typeorm": "^1.1.4",
     "ua-parser-js": "1.0.42",
-    "uuid": "^11.1.0",
+    "uuid": "^14.0.3",
     "winston": "^3.18.3",
     "winston-daily-rotate-file": "^5.0.0"
   },
