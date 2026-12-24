@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.0-rc.2
+
+### Security
+
+- Refresh NestJS, Multer, the AWS SDK, Nodemailer and the npm lockfile for the API and generated applications. Remove unused SWC tooling.
+- Exercise two-factor and password reset email composition without contacting SMTP. Keep token lifetimes and API defaults unchanged.
+- Include pinned GitHub Actions in generated CI workflows.
+
+### Upgrade
+
+Use Node.js 22 and run `npm ci` from the updated lockfile. Rebuild containers. Existing generated applications must apply the dependency changes separately. No new schema migration is required. Test SMTP delivery in staging before rollout. For rollback, restore the previous application image and lockfile together and account for the older dependency risks.
+
 ## 0.1.0-rc.1
 
 First release candidate of [Konay1092/nestforge](https://github.com/Konay1092/nestforge), a NestJS API starter for local evaluation. The npm package named `nestforge` is unrelated.
