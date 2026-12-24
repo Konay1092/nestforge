@@ -9,7 +9,7 @@ Choose an [open good first issue](https://github.com/Konay1092/nestforge/issues?
 ## Prepare a checkout
 
 1. Fork the repository, clone your fork and create a topic branch from the default branch.
-2. Use Node 22 and npm. Run `npm ci`, then `npm run verify`. That command runs lint, compilation, unit tests, HTTP smoke tests and generator tests without an external database.
+2. Use the latest Node 22 patch (22.22.3 minimum) and npm. See the [CLI guide](docs/cli.md) for other supported versions. Run `npm ci`, then `npm run verify`. That command runs lint, compilation, unit tests, HTTP smoke tests and generator tests without an external database.
 3. To exercise your own changes, run `node /path/to/your/checkout/cli/create.cjs trail-api --yes --port 4100 --swagger` from a temporary parent directory. Continue from [step 2](docs/onboarding.md#2-start-the-stack-and-verify-it) inside trail-api. Use a dedicated database and Redis prefix. Keep all secrets in ignored local files or shell variables.
 
 ## Choose the checks for your change
