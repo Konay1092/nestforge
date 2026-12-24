@@ -4,7 +4,7 @@ import {
   BadRequestException,
   NotFoundException,
 } from "@nestjs/common";
-import { JwtService } from "@nestjs/jwt";
+import { JwtService, type JwtSignOptions } from "@nestjs/jwt";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository, MoreThan } from "typeorm";
 import * as bcrypt from "bcryptjs";
@@ -267,7 +267,7 @@ export class AuthService {
       { sub: userId, jti: crypto.randomUUID() },
       {
         secret: this.configService.get<string>("JWT_REFRESH_SECRET"),
-        expiresIn: this.configService.get<string>(
+        expiresIn: this.configService.get<JwtSignOptions["expiresIn"]>(
           "JWT_REFRESH_EXPIRATION",
           "7d",
         ),
