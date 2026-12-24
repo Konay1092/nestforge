@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 import { TypeOrmModule } from "@nestjs/typeorm";
-import { JwtModule } from "@nestjs/jwt";
+import { JwtModule, type JwtSignOptions } from "@nestjs/jwt";
 import { PassportModule } from "@nestjs/passport";
 import { ConfigModule, ConfigService } from "@nestjs/config";
 import { AuthService } from "./services/auth.service";
@@ -41,7 +41,10 @@ import { EmailServiceUtils } from "src/common/utils/email-service.utils";
       useFactory: (configService: ConfigService) => ({
         secret: configService.get<string>("JWT_SECRET"),
         signOptions: {
-          expiresIn: configService.get<string>("JWT_EXPIRATION", "15m"),
+          expiresIn: configService.get<JwtSignOptions["expiresIn"]>(
+            "JWT_EXPIRATION",
+            "15m",
+          ),
         },
       }),
       inject: [ConfigService],

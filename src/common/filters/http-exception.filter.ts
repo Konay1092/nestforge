@@ -24,8 +24,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       status = exception.getStatus();
       const body = exception.getResponse() as
-        | string
-        | { message?: string | string[]; details?: unknown };
+        string | { message?: string | string[]; details?: unknown };
       if (typeof body === "string") {
         message = body;
       } else if (Array.isArray(body.message)) {
