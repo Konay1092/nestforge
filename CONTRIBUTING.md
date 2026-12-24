@@ -2,11 +2,15 @@
 
 Small, reviewable changes are welcome. Open a feature request before a large API or schema change so maintainers can discuss compatibility. Use [private reporting](SECURITY.md) for security issues.
 
+## Find a first contribution
+
+Choose an [open good first issue](https://github.com/Konay1092/nestforge/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22) or browse the [roadmap](ROADMAP.md). Check recent comments, then describe your approach before starting. Include `Closes #<issue-number>` in your pull request when it fully addresses the issue. If setup is the hard part, tell us which [tutorial step](docs/onboarding.md) blocked you.
+
 ## Prepare a checkout
 
 1. Fork the repository, clone your fork and create a topic branch from the default branch.
 2. Use Node 22 and npm. Run `npm ci`, then `npm run verify`. That command runs lint, compilation, unit tests, HTTP smoke tests and generator tests without an external database.
-3. To exercise the runtime, follow the [quick start](README.md#quick-start-with-docker-compose). Use a dedicated database and Redis prefix. Keep all secrets in ignored local files or shell variables.
+3. To exercise your own changes, run `node /path/to/your/checkout/cli/create.cjs trail-api --yes --port 4100 --swagger` from a temporary parent directory. Continue from [step 2](docs/onboarding.md#2-start-the-stack-and-verify-it) inside trail-api. Use a dedicated database and Redis prefix. Keep all secrets in ignored local files or shell variables.
 
 ## Choose the checks for your change
 

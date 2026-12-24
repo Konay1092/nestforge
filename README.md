@@ -1,48 +1,67 @@
 # NestForge
 
-[Konay1092/nestforge](https://github.com/Konay1092/nestforge) is an independent NestJS starter. Use this repository or its [GitHub releases](https://github.com/Konay1092/nestforge/releases). The npm package named `nestforge` belongs to a different project. See the [dependency review](docs/licensing.md).
+**Generate a NestJS 11 API and make your first authenticated request locally.** The CLI creates a TypeScript project with its own secrets, PostgreSQL migrations, JWT login, role permissions and a Redis-backed worker. Docker Compose starts the services together.
 
-NestForge is a NestJS 11 API starter for TypeScript, PostgreSQL and TypeORM. It includes JWT login, email verification codes, role-based permissions, activity logs, SMTP settings and signed S3-compatible uploads.
+[First authenticated request](docs/onboarding.md) · [CLI options](docs/cli.md) · [Roadmap](ROADMAP.md) · [Contribute](CONTRIBUTING.md)
 
-**Release candidate · 0.1.0-rc.1** — Redis and BullMQ handle background maintenance. See the [operations guide](docs/operations.md) for the migration workflow, recovery and queue behavior. For an existing database, read the [original audit](docs/phase-1-audit.md) and the baseline adoption instructions before applying changes.
+[![Release candidate](https://img.shields.io/badge/release-v0.1.0--rc.1-b45309)](https://github.com/Konay1092/nestforge/releases/tag/v0.1.0-rc.1)
+[![Node.js 22](https://img.shields.io/badge/Node.js-22-38761d)](docs/onboarding.md)
+[![MIT license](https://img.shields.io/badge/license-MIT-2563eb)](LICENSE)
+[![Good first issues](https://img.shields.io/github/issues/Konay1092/nestforge/good%20first%20issue?label=good%20first%20issues)](https://github.com/Konay1092/nestforge/labels/good%20first%20issue)
 
-## Create a new project
-
-With Node 22, run `npm run cli` from this checkout to select the project name, port, Swagger, signed upload routes and optional GitHub CI. For unattended setup, run the following commands.
-
-```sh
-npm run cli -- orders-api --yes --port 4100 --swagger --ci
-cd orders-api
-docker compose build api
-docker compose up -d --no-build --wait
-docker compose exec api node dist/seeders/seed.js
-```
-
-The generator creates a private local .env and refuses existing directories. Open [the sample API documentation](http://localhost:4100/docs) when the stack is ready. See the [CLI guide](docs/cli.md) for standalone archive installation and options.
+> **Release candidate for evaluation.** Use [Konay1092/nestforge](https://github.com/Konay1092/nestforge) or the [verified release archive](https://github.com/Konay1092/nestforge/releases/tag/v0.1.0-rc.1). The npm package named `nestforge` is unrelated.
 
 ## Quick start with Docker Compose
 
-Start Docker and copy `.env.example` to `.env` if you do not already have one. Generate four separate values with `openssl rand -hex 32` for `DB_PASSWORD`, `REDIS_PASSWORD`, `JWT_SECRET` and `JWT_REFRESH_SECRET`. Keep them private. Set `SWAGGER_ENABLED=true` for local API exploration.
+Start with Git, Node 22, curl, Docker Compose v2 and a running Docker engine. From a new working directory, run the following in Bash or Zsh.
 
 ```sh
+git clone --depth 1 --branch v0.1.0-rc.1 https://github.com/Konay1092/nestforge.git
+node nestforge/cli/create.cjs trail-api --yes --port 4100 --swagger
+cd trail-api
 docker compose build api
 docker compose up -d --no-build --wait
-docker compose exec api node dist/seeders/seed.js
-curl http://localhost:3000/health/ready
+curl -fsS http://localhost:4100/health/ready
 ```
 
-Compose applies migrations before starting the API. The seed command creates roles, permissions and disabled SMTP settings. To create a first admin, export `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PHONE` and `SEED_ADMIN_PASSWORD` in your shell, then run the command below. Choose a unique phone and a password of at least 12 characters and at most 72 bytes.
+Expect `{"status":"ready"}`. Open [Swagger UI](http://localhost:4100/docs) and try `GET /api/auth/profile`. A **401** is expected until you sign in. [Seed a local admin and get a 200](docs/onboarding.md#4-seed-a-disposable-administrator).
 
-```sh
-docker compose exec -e SEED_ADMIN_EMAIL -e SEED_ADMIN_PHONE -e SEED_ADMIN_PASSWORD api node dist/seeders/seed.js
-unset SEED_ADMIN_EMAIL SEED_ADMIN_PHONE SEED_ADMIN_PASSWORD
+The CLI creates `trail-api` beside the starter checkout. Work in that directory and keep the generated `.env` private. To choose settings interactively, use `node nestforge/cli/create.cjs` in place of the generator command above. Swagger, uploads and GitHub CI are optional. No mail server or cloud account is required for the quick start.
+
+Run `docker compose down` in the app directory to stop the services and keep the data.
+
+## What runs where
+
+```mermaid
+flowchart LR
+  Client[Local client] -->|HTTP| API[NestJS API]
+  Migration[One-time migration] -->|Schema| PG[(PostgreSQL)]
+  Migration -->|Must finish before startup| API
+  API -->|TypeORM| PG
+  API -->|Schedule jobs| Redis[(Redis)]
+  Redis -->|BullMQ| Worker[Worker in API process]
+  Worker -->|Expire pending codes| PG
 ```
 
-Open [Swagger UI](http://localhost:3000/docs) or [OpenAPI JSON](http://localhost:3000/docs-json) when enabled. Sign in through `POST /api/auth/login` and paste the access token into **Authorize**. Both documentation routes are public when enabled and off by default.
+The worker checks overdue verification codes every minute. Request handlers still enforce expiry. A separate migration container exits after success. The generated stack keeps PostgreSQL and Redis off the host network and publishes the API on loopback.
 
-## Run without Docker
+| Goal | Where to start |
+| --- | --- |
+| Check the process and dependencies | `GET /health/live` checks HTTP. `GET /health/ready` checks PostgreSQL, Redis and worker state. |
+| Test a scheduled job | Run `docker compose exec -T api node < test/stack.cjs` in the generated directory. |
+| Sign in | `POST /api/auth/login` accepts email and password. Send the returned access token as a bearer token on protected requests. |
+| Manage access | Explore `/api/users`, `/api/roles` and `/api/activity-logs` with the appropriate permissions. |
+| Configure integrations | SMTP starts disabled. Configure `/api/settings/smtp` for email codes. Signed uploads require `--uploads`, S3 configuration and a trusted signing service. |
+| Upgrade an existing database | Read the [baseline adoption and recovery guide](docs/operations.md) **before applying migrations**. Reverting the baseline drops application tables. |
 
-Use Node 22, npm, a dedicated empty PostgreSQL database and Redis 7.4. Set the database and Redis variables in `.env` to match the local services. Use distinct random JWT secrets as above. Start Redis with the noeviction policy. If creating an admin, supply the three seed variables only for the seed command.
+## Develop the starter
+
+To contribute, clone the default branch of your fork. In the starter checkout, run `npm ci` and `npm run verify`. These check lint, build, unit tests, HTTP routes and CLI generation. For the account lifecycle suite, point `TEST_DATABASE_URL` at a disposable PostgreSQL database with schema creation rights and run `npm run test:postgres`.
+
+<details>
+<summary>Run the starter checkout directly without Docker</summary>
+
+Start PostgreSQL and Redis 7.4 with the noeviction policy. Use an empty database. If no .env exists, copy .env.example to .env. Set the database and Redis connection values. Generate two distinct secrets with `openssl rand -hex 32` for JWT_SECRET and JWT_REFRESH_SECRET. Enable Swagger only on a trusted network.
 
 ```sh
 npm ci
@@ -51,39 +70,20 @@ npm run db:seed
 npm run start:dev
 ```
 
-In another terminal, run `curl http://localhost:3000/`. The default response is `NestForge API`. Set `APP_NAME` to customize it.
+The default URL is http://localhost:3000/. Seeding creates no administrator unless all three SEED_ADMIN variables are supplied. See [onboarding](docs/onboarding.md) for an example. The development-only `db:clear` and `db:reset` commands require CONFIRM_DB_CLEAR to match DB_NAME and permanently clear application data.
 
-## API overview
+</details>
 
-| Route | Purpose |
-| --- | --- |
-| `POST /api/auth/login` | Send JSON with `email` and `password`. The response contains tokens or a two-factor challenge. |
-| `GET /api/auth/profile` | Send the access token as `Authorization: Bearer <token>`. |
-| `/api/users` and `/api/roles` | Manage accounts and permissions. |
-| `/api/activity-logs` | Inspect recorded actions. |
-| `/api/settings/smtp` | Configure email before enabling two-factor login or password recovery. SMTP starts disabled. |
-| `/api/common/upload` | Configure the AWS variables and a separate random `APP_KEY` for signed requests. Keep the key on a trusted server. |
+## Help shape the next release
 
-## Development checks
+- **Tests** · [Check the CLI's port boundaries](https://github.com/Konay1092/nestforge/issues/1). No Docker required.
+- **Documentation** · [Try the quick start in PowerShell](https://github.com/Konay1092/nestforge/issues/2).
+- **Backend** · [Combine user search and ban filters](https://github.com/Konay1092/nestforge/issues/3).
 
-```sh
-npm run verify
-```
+See the [public roadmap](ROADMAP.md) for priorities. [Report a setup problem](https://github.com/Konay1092/nestforge/issues/new?template=bug.yml) with the failing step and redacted output. Use the [private security process](SECURITY.md) for sensitive reports.
 
-The HTTP smoke tests exercise the welcome route without a database. For the account lifecycle suite, set `TEST_DATABASE_URL` in your shell to a disposable PostgreSQL database, then run `npm run test:postgres`. The suite creates and drops a unique schema and substitutes a local email fake. It needs permission to create schemas.
+[Contributor guide](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Release checklist](docs/releasing.md) · [CI](.github/workflows/ci.yml) · [Release workflow](.github/workflows/release.yml)
 
-`npm run lint:fix` applies automatic fixes. The regular lint command leaves files untouched.
+## License and origins
 
-## Local data cleanup
-
-`db:clear` truncates mapped tables. `db:reset` clears and reseeds them. Both require development mode and an explicit `CONFIRM_DB_CLEAR` equal to `DB_NAME`. Check the host and database before running either. Clearing data cannot be undone without a backup.
-
-## Project resources
-
-- [Contribution guide](CONTRIBUTING.md) and [private security reporting](SECURITY.md)
-- [Changelog](CHANGELOG.md) and [release checklist](docs/releasing.md)
-- [CI workflow](.github/workflows/ci.yml) and [draft release workflow](.github/workflows/release.yml)
-
-## Attribution
-
-NestForge builds on the NestJS TypeORM template by Arkar Min (Kei). The original [MIT license and copyright notice](LICENSE) are preserved. Third-party dependencies have their own licenses.
+NestForge builds on the NestJS TypeORM template by Arkar Min (Kei). The [MIT license](LICENSE) preserves the original copyright notice. See the [dependency review](docs/licensing.md) and [original audit](docs/phase-1-audit.md) before adopting an older installation.
