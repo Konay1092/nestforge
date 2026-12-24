@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- User listing now keeps the search filter when it is combined with the `isBanned` status filter.
+
 ## 0.1.0-rc.1
 
 First release candidate of [Konay1092/nestforge](https://github.com/Konay1092/nestforge), a NestJS API starter for local evaluation. The npm package named `nestforge` is unrelated.

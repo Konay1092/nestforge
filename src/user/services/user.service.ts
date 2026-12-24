@@ -67,17 +67,19 @@ export class UserService {
     }
 
     if (filter.search) {
-      findOptions.where = [
-        { fullName: Like(`%${filter.search}%`) },
-        { email: Like(`%${filter.search}%`) },
-      ];
-    }
-
-    if (filter.isBanned !== undefined) {
-      findOptions.where = {
-        ...findOptions.where,
-        isBanned: filter.isBanned,
-      };
+      const search = Like(`%${filter.search}%`);
+      // TypeORM treats an array `where` as OR branches, so the ban
+      // filter must be repeated on every branch; spreading the array
+      // into an object would drop the search conditions.
+      findOptions.where =
+        filter.isBanned === undefined
+          ? [{ fullName: search }, { email: search }]
+          : [
+              { fullName: search, isBanned: filter.isBanned },
+              { email: search, isBanned: filter.isBanned },
+            ];
+    } else if (filter.isBanned !== undefined) {
+      findOptions.where = { isBanned: filter.isBanned };
     }
 
     const [data, total] = await this.userRepository.findAndCount(findOptions);
