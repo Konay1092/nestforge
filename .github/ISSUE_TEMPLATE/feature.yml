@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose a change to the API starter, documentation or developer tools
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who encounters this problem and when?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Give a concrete example of the desired outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Alternatives and compatibility
+      description: Describe any workaround or anticipated impact on existing projects.

@@ -1,0 +1,86 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: nestforge
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: nestforge
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nestforge"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USERNAME: nestforge
+      DB_PASSWORD: ci-only
+      DB_NAME: nestforge
+      TEST_DATABASE_URL: postgresql://nestforge:ci-only@127.0.0.1:5432/nestforge
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run verify
+      - name: Exercise migration and rollback on the ephemeral service
+        run: |
+          npm run migration:run
+          npm run migration:run:prod
+          npm run migration:revert
+          npm run migration:run:prod
+          npm run migration:generate -- src/migrations/Drift --check
+      - run: node --test test/auth.postgres.cjs
+      - name: Verify the standalone CLI archive
+        if: hashFiles('scripts/pack.cjs') != ''
+        run: |
+          npm run release:pack
+          cd artifacts
+          sha256sum -c SHA256SUMS
+          npm install --prefix "$RUNNER_TEMP/cli" --no-audit --ignore-scripts ./create-nestforge-app-*.tgz
+          cd "$RUNNER_TEMP"
+          cli/node_modules/.bin/create-nestforge-app sample-api --yes --ci
+          cd sample-api
+          npm ci
+          npm run verify
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configure disposable stack
+        run: |
+          for key in DB_PASSWORD REDIS_PASSWORD JWT_SECRET JWT_REFRESH_SECRET; do
+            echo "$key=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+          done
+      - run: docker compose build api
+      - name: Check routes and background jobs
+        run: |
+          for enabled in true false; do
+            export SWAGGER_ENABLED="$enabled" UPLOADS_ENABLED="$enabled"
+            docker compose up -d --no-build --wait --wait-timeout 120
+            docker compose exec -T api node < test/stack.cjs
+          done
+      - if: always()
+        run: docker compose down --volumes
