@@ -8,7 +8,7 @@ export function setupOpenApi(app: INestApplication) {
     .setDescription(
       "Log in at POST /api/auth/login, then enter data.accessToken in Authorize. If two-factor authentication is enabled, verify the email code first. Protected routes also check assigned permissions where applicable.",
     )
-    .setVersion("0.1.0-rc.1")
+    .setVersion("0.1.0-rc.2")
     .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, config);
