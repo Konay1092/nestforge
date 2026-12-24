@@ -2,7 +2,7 @@
 
 ## 0.1.0-rc.1
 
-First NestForge release candidate. Prepared for local evaluation.
+First release candidate of [Konay1092/nestforge](https://github.com/Konay1092/nestforge), a NestJS API starter for local evaluation. The npm package named `nestforge` is unrelated.
 
 ### Added
 
@@ -15,8 +15,9 @@ First NestForge release candidate. Prepared for local evaluation.
 - User listing and user lookup require Users read access. Activity-log routes enforce the declared read or create permission. Review grants before upgrading.
 - The upload controller can be disabled with `UPLOADS_ENABLED=false`. Existing installations keep the routes by default.
 - Automatic schema synchronization is disabled. Follow docs/operations.md before adopting the baseline on a preexisting database. Reverting the baseline drops application tables.
-- Review docs/phase-1-audit.md and rotate credentials from old installations. Review dependency licenses and outstanding risks before distribution.
+- Replaced ua-parser-js v2 with MIT-licensed 1.0.42. See the [license inventory](https://github.com/Konay1092/nestforge/blob/v0.1.0-rc.1/docs/licensing.md).
+- Review docs/phase-1-audit.md and rotate credentials from old installations.
 
 ### Try the candidate
 
-Verify the CLI archive against SHA256SUMS and follow docs/cli.md. This preview has no production support commitment.
+Verify the CLI archive against SHA256SUMS and follow the [CLI guide](https://github.com/Konay1092/nestforge/blob/v0.1.0-rc.1/docs/cli.md). This preview has no production support commitment.

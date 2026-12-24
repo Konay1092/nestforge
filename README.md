@@ -1,5 +1,7 @@
 # NestForge
 
+[Konay1092/nestforge](https://github.com/Konay1092/nestforge) is an independent NestJS starter. Use this repository or its [GitHub releases](https://github.com/Konay1092/nestforge/releases). The npm package named `nestforge` belongs to a different project. See the [dependency review](docs/licensing.md).
+
 NestForge is a NestJS 11 API starter for TypeScript, PostgreSQL and TypeORM. It includes JWT login, email verification codes, role-based permissions, activity logs, SMTP settings and signed S3-compatible uploads.
 
 **Release candidate · 0.1.0-rc.1** — Redis and BullMQ handle background maintenance. See the [operations guide](docs/operations.md) for the migration workflow, recovery and queue behavior. For an existing database, read the [original audit](docs/phase-1-audit.md) and the baseline adoption instructions before applying changes.

@@ -4,7 +4,7 @@ The API package and standalone generator remain private in npm metadata. The del
 
 ## Before the first public release
 
-- Confirm the upstream attribution and review third-party licensing, including the ua-parser-js dependency flagged in the [audit](phase-1-audit.md). Check project name availability before public distribution.
+- Refresh the [dependency and name review](licensing.md) when changing the lockfile or distribution channel. Keep MIT attribution and use the owner-qualified project name.
 - Choose the canonical repository and enable private vulnerability reporting or provide a verified private security contact. Confirm Actions is enabled and the draft job can write releases. Protect the default branch and release tags so only maintainers can release reviewed commits.
 - Validate the workflow on GitHub and require both verification and stack checks for merges. Review a clean source tree and exclude secrets, local logs and generated applications.
 
