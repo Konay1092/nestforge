@@ -78,7 +78,9 @@ export class ActivityLogInterceptor implements NestInterceptor {
         action: logOptions.action,
         description: logOptions.description,
         resourceType: logOptions.resourceType,
-        resourceId,
+        resourceId: Array.isArray(resourceId)
+          ? resourceId.join("/")
+          : resourceId,
         ipAddress: this.getClientIp(request),
         userAgent: request?.headers?.["user-agent"] || "",
         device: device,
@@ -95,13 +97,12 @@ export class ActivityLogInterceptor implements NestInterceptor {
   }
 
   private getClientIp(request: Request): string {
-    const expressRequest = request as any as Request;
     return (
       (request.headers["x-forwarded-for"] as string) ||
       (request.headers["x-real-ip"] as string) ||
-      expressRequest.connection?.remoteAddress ||
-      expressRequest.socket?.remoteAddress ||
-      expressRequest.ip ||
+      request.connection?.remoteAddress ||
+      request.socket?.remoteAddress ||
+      request.ip ||
       "unknown"
     );
   }
