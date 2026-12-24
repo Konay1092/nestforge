@@ -16,7 +16,7 @@ To create a sibling project, run `node /path/to/nestforge/cli/create.cjs` from t
 Place the archive and SHA256SUMS together. Verify the checksum with `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Run the following in a new working directory containing the downloaded archive.
 
 ```sh
-npm install --prefix ./tool --ignore-scripts --no-audit ./create-nestforge-app-0.1.0-rc.1.tgz
+npm install --prefix ./tool --ignore-scripts --no-audit ./create-nestforge-app-0.1.0-rc.2.tgz
 ./tool/node_modules/.bin/create-nestforge-app orders-api
 ```
 
