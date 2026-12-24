@@ -4,7 +4,7 @@ This review covers the npm lockfile and the local generator archive. The project
 
 ## Scope and findings
 
-[The inventory](dependency-licenses.csv) counts lockfile installation paths, including optional and platform-specific packages. There are 330 runtime and 561 development-only entries, excluding the root project. Repeated versions at different paths are counted separately.
+[The inventory](dependency-licenses.csv) counts lockfile installation paths, including optional and platform-specific packages. There are 287 runtime and 594 development-only entries, excluding the root project. Repeated versions at different paths are counted separately.
 
 | Group | Findings |
 | --- | --- |
