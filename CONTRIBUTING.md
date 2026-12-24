@@ -27,3 +27,12 @@ Use `npm run lint:fix` for automatic fixes and inspect the changes before commit
 ## Pull requests
 
 Describe the behavior change, the reason for it and the checks you ran. Link the relevant issue. Call out migration order, changed defaults, added environment variables and recovery steps when applicable. Update the changelog for user-facing changes and keep the original MIT notice intact. Wait for CI and address review feedback before merging.
+
+## Review and merge policy
+
+All changes to main go through a pull request. @Konay1092 owns review across the repository, including workflows and ownership changes. External contributions require maintainer review. A passing build or permission to run CI does not grant merge approval.
+
+1. Before approving a fork run, inspect the latest commit and the entire diff. Check workflow permissions, package and lockfile changes, install scripts, Docker builds, tests and any other code the runner executes. Decline unexplained access to credentials, external services or privileged runners. Never run untrusted code with production credentials.
+2. Contributors must include regression coverage for fixes and run the applicable checks above. For query changes, test the actual PostgreSQL results and pagination with synthetic data. Document skipped checks and arrange equivalent CI coverage before merging.
+3. Review authentication, authorization and sensitive data handling. Pin external Actions to full commit SHAs verified against the upstream release. Report suspected vulnerabilities privately using [SECURITY.md](SECURITY.md).
+4. Recheck new commits after review. Resolve feedback and require both GitHub Actions checks (`verify` and `stack`) on the current revision. Only the maintainer should merge. For maintainer-authored changes, perform the same checklist and wait for CI.
