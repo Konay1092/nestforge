@@ -55,11 +55,7 @@ export class AuthService {
   async validateUser(email: string, plainPassword: string) {
     const user = await this.userRepository.findOne({
       where: { email },
-      relations: [
-        "role",
-        "role.rolePermissions",
-        "role.rolePermissions.permission",
-      ],
+      relations: { role: { rolePermissions: { permission: true } } },
     });
 
     if (!user || user.isBanned || !user.password) {
@@ -76,11 +72,7 @@ export class AuthService {
   async validateUserById(id: string): Promise<User | null> {
     return this.userRepository.findOne({
       where: { id },
-      relations: [
-        "role",
-        "role.rolePermissions",
-        "role.rolePermissions.permission",
-      ],
+      relations: { role: { rolePermissions: { permission: true } } },
     });
   }
 
@@ -104,11 +96,7 @@ export class AuthService {
 
     const fullUser = await this.userRepository.findOne({
       where: { id: user.id },
-      relations: [
-        "role",
-        "role.rolePermissions",
-        "role.rolePermissions.permission",
-      ],
+      relations: { role: { rolePermissions: { permission: true } } },
     });
 
     if (!fullUser) {
@@ -135,11 +123,7 @@ export class AuthService {
 
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      relations: [
-        "role",
-        "role.rolePermissions",
-        "role.rolePermissions.permission",
-      ],
+      relations: { role: { rolePermissions: { permission: true } } },
     });
 
     if (!user) {
@@ -202,12 +186,7 @@ export class AuthService {
   async refreshAccessToken(refreshTokenString: string) {
     const refreshToken = await this.refreshTokenRepository.findOne({
       where: { token: refreshTokenString, isRevoked: false },
-      relations: [
-        "user",
-        "user.role",
-        "user.role.rolePermissions",
-        "user.role.rolePermissions.permission",
-      ],
+      relations: { user: { role: { rolePermissions: { permission: true } } } },
     });
 
     if (!refreshToken || refreshToken.user.isBanned) {
@@ -294,11 +273,7 @@ export class AuthService {
   ) {
     const user = await this.userRepository.findOne({
       where: { id: userId },
-      relations: [
-        "role",
-        "role.rolePermissions",
-        "role.rolePermissions.permission",
-      ],
+      relations: { role: { rolePermissions: { permission: true } } },
     });
 
     if (!user) {

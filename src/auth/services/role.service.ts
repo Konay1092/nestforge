@@ -8,6 +8,7 @@ import {
   Repository,
   DataSource,
   EntityManager,
+  In,
   FindManyOptions,
 } from "typeorm";
 import { Role } from "../entities/role.entity";
@@ -31,7 +32,7 @@ export class RoleService {
     const skip = (page - 1) * limit;
     const findOptions: FindManyOptions<Role> = {
       order: { createdAt: "DESC" },
-      relations: ["rolePermissions", "rolePermissions.permission"],
+      relations: { rolePermissions: { permission: true } },
     };
 
     if (!getAll) {
@@ -44,7 +45,7 @@ export class RoleService {
 
   async findAllPermissions() {
     return this.permissionRepository.find({
-      select: ["id", "module", "permission"],
+      select: { id: true, module: true, permission: true },
       order: { createdAt: "DESC" },
     });
   }
@@ -56,7 +57,7 @@ export class RoleService {
   async findOne(id: string): Promise<Role | null> {
     return this.roleRepository.findOne({
       where: { id },
-      relations: ["users", "rolePermissions", "rolePermissions.permission"],
+      relations: { users: true, rolePermissions: { permission: true } },
     });
   }
 
@@ -100,7 +101,7 @@ export class RoleService {
       // Return role with permissions
       return await manager.findOne(Role, {
         where: { id: savedRole.id },
-        relations: ["rolePermissions", "rolePermissions.permission"],
+        relations: { rolePermissions: { permission: true } },
       });
     });
   }
@@ -158,7 +159,7 @@ export class RoleService {
       // Return updated role with permissions
       return await manager.findOne(Role, {
         where: { id },
-        relations: ["rolePermissions", "rolePermissions.permission"],
+        relations: { rolePermissions: { permission: true } },
       });
     });
   }
@@ -186,8 +187,9 @@ export class RoleService {
       return;
     }
 
-    const existingPermissions =
-      await this.permissionRepository.findByIds(permissionIds);
+    const existingPermissions = await this.permissionRepository.findBy({
+      id: In(permissionIds),
+    });
 
     if (existingPermissions.length !== permissionIds.length) {
       const existingIds = existingPermissions.map((p) => p.id);
