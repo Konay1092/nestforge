@@ -1,6 +1,6 @@
 # Create a NestForge API
 
-Use Node.js 22 or later. This preview ships as a local npm archive. The package has no runtime dependencies and includes the application template.
+Use Node.js 22.22.3 or later on 22.x, 24.15.0 or later on 24.x, or Node.js 26+. The Nest CLI build tools require these versions. This preview ships as a local npm archive. The package has no runtime dependencies and includes the application template.
 
 ## From a source checkout
 

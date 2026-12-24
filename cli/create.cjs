@@ -14,7 +14,7 @@ const usage = `NestForge • Create a NestJS API in a new directory
   --ci       Include GitHub Actions checks
   --help, -h Show this help
 
-Requires Node 22+. Does not install dependencies or start services.`;
+Use Node 22.22.3+ on the 22.x line, 24.15.0+ on 24.x, or 26+. Does not install dependencies or start services.`;
 
 async function configure() {
   const { values, positionals } = parseArgs({
@@ -129,7 +129,7 @@ function generate({ name, port, swagger, uploads, ci }) {
     uploads
       ? "Configure S3 credentials before using signed uploads."
       : "Upload routes are disabled.",
-    "Use Node 22 with `npm ci` and `npm run verify` for local checks. See [operations](docs/operations.md).",
+    "Use Node 22.22.3 or newer on the 22.x line with `npm ci` and `npm run verify` for local checks. See [operations](docs/operations.md).",
     "Includes code by Arkar Min (Kei) under the [MIT license](LICENSE).",
     "",
   ].join("\n\n");

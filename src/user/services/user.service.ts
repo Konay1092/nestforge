@@ -58,7 +58,7 @@ export class UserService {
     const skip = (page - 1) * limit;
     const findOptions: FindManyOptions<User> = {
       order: { createdAt: "DESC" },
-      relations: ["role"],
+      relations: { role: true },
     };
 
     if (!getAll) {
@@ -104,11 +104,7 @@ export class UserService {
   async findOne(id: string) {
     const user = await this.userRepository.findOne({
       where: { id },
-      relations: [
-        "role",
-        "role.rolePermissions",
-        "role.rolePermissions.permission",
-      ],
+      relations: { role: { rolePermissions: { permission: true } } },
     });
     if (!user) {
       throw new NotFoundException(`User with ID '${id}' not found`);

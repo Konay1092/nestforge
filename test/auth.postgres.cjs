@@ -115,6 +115,35 @@ nodeTest("NestForge account lifecycle", async (t) => {
     .expect(200);
 
   await t.test(
+    "role creation validates and loads nested permissions",
+    async () => {
+      const { RoleService } = require("../dist/auth/services/role.service");
+      const roles = app.get(RoleService);
+      const permissions = await roles.findAllPermissions();
+      assert.ok(permissions.length >= 2);
+      const ids = permissions.slice(0, 2).map(({ id }) => id);
+      await assert.rejects(
+        roles.create({
+          name: "Invalid grants",
+          permissionIds: [ids[0], randomUUID()],
+        }),
+        /Invalid permission IDs/,
+      );
+      const created = await roles.create({
+        name: "Two grants",
+        permissionIds: ids,
+      });
+      const loaded = await roles.findOne(created.id);
+      for (const role of [created, loaded]) {
+        assert.deepEqual(
+          role.rolePermissions.map(({ permission }) => permission.id).sort(),
+          [...ids].sort(),
+        );
+      }
+    },
+  );
+
+  await t.test(
     "an account without grants cannot read administrative resources",
     async () => {
       const roles = db.getRepository("Role");

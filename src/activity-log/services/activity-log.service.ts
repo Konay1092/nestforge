@@ -78,7 +78,7 @@ export class ActivityLogService {
 
     const options: FindManyOptions<UserActivityLog> = {
       where: whereConditions,
-      relations: ["user"],
+      relations: { user: true },
       skip: (page - 1) * limit,
       take: limit,
       order: {
@@ -98,7 +98,7 @@ export class ActivityLogService {
   async findById(id: number): Promise<UserActivityLog | null> {
     return await this.activityLogRepository.findOne({
       where: { id },
-      relations: ["user"],
+      relations: { user: true },
     });
   }
 

@@ -6,11 +6,12 @@
 
 - Refresh NestJS, Multer, the AWS SDK, Nodemailer and the npm lockfile for the API and generated applications. Remove unused SWC tooling.
 - Exercise two-factor and password reset email composition without contacting SMTP. Keep token lifetimes and API defaults unchanged.
+- Upgrade BullMQ to 6, TypeORM to 1 and Nest CLI and schematics to 12. Update relation loading and permission lookups for TypeORM 1. The application remains on NestJS 11.
 - Include pinned GitHub Actions in generated CI workflows.
 
 ### Upgrade
 
-Use Node.js 22 and run `npm ci` from the updated lockfile. Rebuild containers. Existing generated applications must apply the dependency changes separately. No new schema migration is required. Test SMTP delivery in staging before rollout. For rollback, restore the previous application image and lockfile together and account for the older dependency risks.
+Use a current Node.js 22 patch (22.22.3 minimum) and run `npm ci` from the updated lockfile. Rebuild containers. Existing generated applications must apply the dependency changes separately. No new schema migration is required. Before rollout, test SMTP delivery and queued work in staging. Stop old workers before starting the new ones and check that the maintenance scheduler is running once per queue prefix. For rollback, restore the previous application image and lockfile together and account for the older dependency risks.
 
 ## 0.1.0-rc.1
 

@@ -4,7 +4,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const template = require("../cli/template.cjs");
-const { version, license } = require("../package.json");
+const { version, license, engines } = require("../package.json");
 const root = path.join(__dirname, "..");
 const out = path.join(root, "artifacts");
 const files = template();
@@ -29,7 +29,7 @@ try {
       version,
       license,
       private: true,
-      engines: { node: ">=22" },
+      engines,
       bin: { [name]: "create.cjs" },
     }),
   );
