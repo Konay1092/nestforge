@@ -76,6 +76,9 @@ nodeTest(
       ["../bad", "-y"],
       ["a/b", "-y"],
       ["bad", "--port", "65536", "-y"],
+      ["bad", "--port", "0", "-y"],
+      ["bad", "--port", "1.5", "-y"],
+      ["bad", "--port", "abc", "-y"],
       ["--unknown"],
       ["incomplete"],
     ])
@@ -90,4 +93,17 @@ nodeTest("existing projects are never overwritten", (t) => {
   const original = read("existing/.env");
   assert.equal(run(["existing", "-y", "--swagger"]).status, 1);
   assert.equal(read("existing/.env"), original);
+});
+
+nodeTest("accepts both ends of the port range", (t) => {
+  const { read, run } = workspace(t);
+  for (const port of ["1", "65535"]) {
+    const name = `port-${port}`;
+    const result = run([name, "--yes", "--port", port]);
+    assert.equal(result.status, 0, result.stderr);
+    const line = read(`${name}/.env`)
+      .split(/\r?\n/)
+      .find((entry) => entry.startsWith("PORT="));
+    assert.equal(line, `PORT=${port}`);
+  }
 });
